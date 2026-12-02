@@ -1,5 +1,7 @@
 # Blokbay Crypto Payment Gateway for WHMCS – USDT, USDC, Bitcoin, ETH, SOL
 
+> **Decentralized crypto payment gateway** by [Blokbay](https://blokbay.com/crypto-payment-gateway): non-custodial, each payment is settled on the blockchain and goes straight to your own wallet, never to a Blokbay wallet. The 1% fee is withheld in the same transaction.
+
 **Page, setup guide and FAQ:** [https://blokbay.com/crypto-payment-gateway/whmcs](https://blokbay.com/crypto-payment-gateway/whmcs) · **Download:** [latest release](https://github.com/blokbay/whmcs-crypto-payments/releases/latest)
 
 **Blokbay Crypto Payment Gateway for WHMCS** is a payment gateway module that lets hosting, VPS, VPN and domain businesses accept crypto payments on WHMCS invoices. Clients pay in USDT, USDC, Bitcoin (BTC), Ethereum (ETH) or Solana (SOL) from their own wallet, and the money lands directly in your wallet: Blokbay never holds it. The fee is a fixed 1% per payment, and opening an account takes an email and a wallet, with no documents to upload.
