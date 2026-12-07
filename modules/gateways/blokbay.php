@@ -24,9 +24,10 @@ if (!defined('WHMCS')) {
 }
 
 require_once __DIR__ . '/blokbay/BlokbayClient.php';
+require_once __DIR__ . '/blokbay/BlokbayConnect.php';
 
 if (!defined('BLOKBAY_WHMCS_VERSION')) {
-    define('BLOKBAY_WHMCS_VERSION', '1.0.0');
+    define('BLOKBAY_WHMCS_VERSION', '1.1.0');
 }
 
 function blokbay_MetaData()
@@ -53,7 +54,7 @@ function blokbay_config()
             'Type' => 'password',
             'Size' => '60',
             'Default' => '',
-            'Description' => 'sk_live_... from your Blokbay dashboard, section "Payments from your site".',
+            'Description' => blokbay_connect_box() . 'sk_live_... from your Blokbay dashboard, section "Payments from your site".',
         ],
         'webhookSecret' => [
             'FriendlyName' => 'Webhook signing secret',
@@ -82,6 +83,48 @@ function blokbay_config()
             'Value' => 'Accepted invoice currencies: ' . $currencies . '. Funds go straight to your wallet; 1% fixed per payment.',
         ],
     ];
+}
+
+/**
+ * "Connect with Blokbay" box on the gateway settings page (admin area only). A WHMCS gateway module has no admin action of its own,
+ * so the connection runs in the administrator's browser (Blokbay_WhmcsConnect::browserBox): PKCE in JavaScript, return on the same
+ * settings page, keys written into the fields of this gateway and saved with "Save Changes" (WHMCS session and CSRF token).
+ */
+function blokbay_connect_box()
+{
+    if (!defined('ADMINAREA')) {
+        return '';
+    }
+    $lang = '';
+    if (isset($GLOBALS['aInt']) && is_object($GLOBALS['aInt']) && !empty($GLOBALS['aInt']->language)) {
+        $lang = (string) $GLOBALS['aInt']->language;
+    } elseif (!empty($_SESSION['adminlang']) && is_string($_SESSION['adminlang'])) {
+        $lang = $_SESSION['adminlang'];
+    }
+    $system = blokbay_system_url([]);
+    $core = new Blokbay_WhmcsConnect('', blokbay_lang_from_name($lang));
+
+    return $core->browserBox([
+        'platform' => 'whmcs',
+        'fields' => ['secret_key' => 'secretKey', 'webhook_secret' => 'webhookSecret', 'public_key' => 'publicKey', 'api_url' => 'apiUrl'],
+        'site' => rtrim($system, '/'),
+        'webhook' => $system . 'modules/gateways/callback/blokbay.php',
+        'connected' => null,
+    ]);
+}
+
+/** Language code (en, it...) from a WHMCS language name ("italian") or a code; 'en' when unknown. */
+function blokbay_lang_from_name($name)
+{
+    $map = [
+        'english' => 'en', 'italian' => 'it', 'french' => 'fr', 'german' => 'de', 'spanish' => 'es',
+        'portuguese-br' => 'pt', 'portuguese-pt' => 'pt', 'portuguese' => 'pt', 'russian' => 'ru', 'chinese' => 'zh',
+        'japanese' => 'ja', 'hindi' => 'hi', 'korean' => 'ko', 'turkish' => 'tr', 'indonesian' => 'id', 'arabic' => 'ar',
+        'vietnamese' => 'vi', 'polish' => 'pl',
+    ];
+    $name = strtolower(trim((string) $name));
+
+    return $map[$name] ?? (preg_match('/^[a-z]{2}/', $name) ? substr($name, 0, 2) : 'en');
 }
 
 /** Language code (en, it, fr...) of the client, from the WHMCS language name ("english", "italian"...). */
@@ -157,6 +200,9 @@ function blokbay_system_url(array $params)
     $url = (string) ($params['systemurl'] ?? '');
     if ($url === '' && !empty($GLOBALS['CONFIG']['SystemURL'])) {
         $url = (string) $GLOBALS['CONFIG']['SystemURL'];
+    }
+    if ($url === '' && class_exists('\\WHMCS\\Config\\Setting')) {
+        $url = (string) \WHMCS\Config\Setting::getValue('SystemURL');
     }
 
     return rtrim($url, '/') . '/';

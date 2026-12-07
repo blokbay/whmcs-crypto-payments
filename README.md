@@ -1,4 +1,4 @@
-# Blokbay – Decentralized Crypto Payment Gateway for WHMCS (USDT, USDC)
+# Blokbay Crypto Payment Gateway for WHMCS – USDT, USDC, Bitcoin, ETH, SOL
 
 > **Decentralized crypto payment gateway** by [Blokbay](https://blokbay.com/crypto-payment-gateway): non-custodial, each payment is settled on the blockchain and goes straight to your own wallet, never to a Blokbay wallet. The 1% fee is withheld in the same transaction.
 
@@ -16,14 +16,6 @@
 - **1% fixed per payment.** No monthly fee, no setup fee.
 - **Invoices in your currency.** USD, EUR, GBP, CHF, JPY, CAD, AUD, SGD, HKD or AED; the client pays the equivalent in crypto at the current rate.
 
-## Test mode
-
-In the Blokbay dashboard ([Payments on your site](https://blokbay.com/dashboard/gateway)) turn on Test mode. It is off by default and turns off on its own after 24 hours. While it is on, the payments your site creates are test payments: the payment page says TEST, shows no address or QR code and has a "Simulate payment" button, which sends your site the usual payment.paid webhook with "test": true. No money moves and no fee is charged.
-
-Warning: while test mode is on, real orders on your site can also be marked as paid without any payment. Turn it off before you go back to real sales.
-
-A real payment of 1 USD with USDC on Polygon or Base also stays available, for a few cents of network fee.
-
 ## Facts
 
 | | |
@@ -34,12 +26,13 @@ A real payment of 1 USD with USDC on Polygon or Base also stays available, for a
 | Invoice currencies | USD, EUR, GBP, CHF, JPY, CAD, AUD, SGD, HKD, AED |
 | Fee | 1% per payment, taken by the contract; you receive 99% |
 | Custody | None: funds go from the client's wallet to yours |
+| Setup | "Connect with Blokbay" in one click from the settings page (PKCE in the browser), or keys pasted by hand |
 | Payment confirmation | Signed webhook (HMAC-SHA256), payment read again from the Blokbay API, `addInvoicePayment` with the Blokbay payment id as transaction id |
 | Client languages | English, Italian, French, German, Spanish, Portuguese, Russian, Chinese, Japanese, Hindi, Korean, Turkish, Indonesian, Arabic, Vietnamese, Polish |
 | Tested with | A simulated WHMCS environment (local harness of the WHMCS functions used); a test on a live installation is in progress |
 | Requirements | WHMCS 8.x, PHP 8.1 or later with cURL, a Blokbay account |
 | License | MIT |
-| Version | 1.0.0 (December 2026) |
+| Version | 1.1.0 (December 2026) |
 
 ## Installation
 
@@ -48,6 +41,17 @@ A real payment of 1 USD with USDC on Polygon or Base also stays available, for a
 3. In WHMCS open **Configuration > System Settings > Payment Gateways**, choose **All Payment Gateways** and activate **Blokbay Crypto Payments (USDC, USDT, BTC, ETH, SOL)**.
 
 ## Configuration
+
+### Connect with Blokbay in one click (recommended)
+
+Open the gateway settings (**Configuration > System Settings > Payment Gateways > Blokbay Crypto Payments**). In the Blokbay box:
+
+- **Connect with Blokbay**: sign in to Blokbay (or create your account with an email, Google, Apple or GitHub), confirm the wallet where you want to be paid and you come back to the same page. The secret key, the public key and the webhook signing secret are written into the gateway fields and saved for you (with **Save Changes**), and the webhook URL is set on your Blokbay account. Nothing to copy.
+- **Or start with just a wallet**: enter the wallet address where you want to be paid and your email. Payments work right away; Blokbay creates your account and emails you the link to the dashboard.
+
+How it works: a WHMCS payment gateway has no admin action of its own, so the connection runs in your browser on the gateway settings page. A random state and a PKCE verifier stay in the session storage of that browser tab; only the SHA-256 of the verifier goes to Blokbay. Blokbay sends you back to the same page with a one-time code (valid 5 minutes), the page checks the state and exchanges the code with `POST /api/v1/connect/token`. Blokbay answers that request only from the exact address (origin) of your WHMCS site. The keys are then saved by WHMCS itself with your admin session and its CSRF token, and they are never shown on the page. If Blokbay cannot be reached, the box is hidden and the manual keys below still work.
+
+### Manual setup (advanced settings)
 
 In your Blokbay dashboard, section **Payments from your site**:
 
